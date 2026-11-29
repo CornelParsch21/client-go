@@ -82,3 +82,9 @@ func (t *tokenBucketRateLimiter) Stop() {}
 func (t *tokenBucketRateLimiter) QPS() float32 {
 	return t.qps
 }
+>>>>>>> REPLACE
+
+FILE: util/flowcontrol/throttle_test.go
+<<<<<<< SEARCH
+
+=======
