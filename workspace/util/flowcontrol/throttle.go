@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"golang.org/x/time/rate"
+	"k8s.io/klog/v2"
 )
 
 type RateLimiter interface {
@@ -45,6 +46,7 @@ type tokenBucketRateLimiter struct {
 // NewTokenBucketRateLimiter creates a rate limiter which implements RateLimiter.
 func NewTokenBucketRateLimiter(qps float32, burst int) RateLimiter {
 	if qps > 0 && burst < 1 {
+		klog.Warningf("RateLimiter burst must be positive. Adjusting burst from %d to 1.", burst)
 		burst = 1
 	}
 	return NewTokenBucketRateLimiterWithClock(qps, burst, RealClock{})
@@ -53,6 +55,7 @@ func NewTokenBucketRateLimiter(qps float32, burst int) RateLimiter {
 // NewTokenBucketRateLimiterWithClock creates a rate limiter which implements RateLimiter.
 func NewTokenBucketRateLimiterWithClock(qps float32, burst int, clock Clock) RateLimiter {
 	if qps > 0 && burst < 1 {
+		klog.Warningf("RateLimiter burst must be positive. Adjusting burst from %d to 1.", burst)
 		burst = 1
 	}
 	return &tokenBucketRateLimiter{

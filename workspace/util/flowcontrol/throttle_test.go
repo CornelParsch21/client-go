@@ -32,21 +32,40 @@ func TestLimiter(t *testing.T) {
 	}
 }
 
-func TestPreventInfiniteThrottleWithSmallBurst(t *testing.T) {
-	// QPS = 1, Burst = 0
-	limiter := NewTokenBucketRateLimiter(1.0, 0)
+func TestTokenBucketRateLimiter_ZeroBurst(t *testing.T) {
+	limiter := NewTokenBucketRateLimiter(10, 0)
+	if !limiter.TryAccept() {
+		t.Error("expected TryAccept to return true for coerced burst of 1")
+	}
 
-	// Accept should not block indefinitely. It should resolve quickly.
 	done := make(chan struct{})
 	go func() {
 		limiter.Accept()
 		close(done)
 	}()
-
 	select {
 	case <-done:
 		// Success
-	case <-time.After(2 * time.Second):
-		t.Fatal("RateLimiter.Accept() blocked indefinitely with burst = 0")
+	case <-time.After(500 * time.Millisecond):
+		t.Fatal("Accept blocked indefinitely with zero burst")
+	}
+}
+
+func TestTokenBucketRateLimiter_NegativeBurst(t *testing.T) {
+	limiter := NewTokenBucketRateLimiter(10, -5)
+	if !limiter.TryAccept() {
+		t.Error("expected TryAccept to return true for coerced burst of 1")
+	}
+
+	done := make(chan struct{})
+	go func() {
+		limiter.Accept()
+		close(done)
+	}()
+	select {
+	case <-done:
+		// Success
+	case <-time.After(500 * time.Millisecond):
+		t.Fatal("Accept blocked indefinitely with negative burst")
 	}
 }
